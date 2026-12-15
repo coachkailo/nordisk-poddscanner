@@ -2,5 +2,10 @@
   {"id":"finest","name":"Börsens Finest","rss":"https://rss.buzzsprout.com/2499868.rss","language":"sv"},
   {"id":"level2","name":"Level2podden","rss":"https://anchor.fm/s/1187fb3e0/podcast/rss","language":"sv"},
   {"id":"gott","name":"Gött Tjöt om Aktier","rss":"https://feeds.acast.com/public/shows/nantingomaktier","language":"sv"},
-  {"id":"fillorkill","name":"Fill or Kill","rss":"https://fillorkill.libsyn.com/rss","language":"sv"}
+  {"id":"fillorkill","name":"Fill or Kill","rss":"https://fillorkill.libsyn.com/rss","language":"sv"},
+  {"id":"marketmakers","name":"Market Makers","rss":"https://feeds.acast.com/public/shows/20cab95c-8102-4328-b9f1-c9c841eab5c4","language":"sv"},
+  {"id":"kvalitetsaktiepodden","name":"Kvalitetsaktiepodden","rss":"https://feeds.acast.com/public/shows/kvalitetsaktiepodden","language":"sv"},
+  {"id":"inderespodi","name":"inderesPodi","rss":"https://anchor.fm/s/fa34fa1c/podcast/rss","language":"fi"},
+  {"id":"borsmagasinet","name":"Börsmagasinet","rss":"https://feeds.acast.com/public/shows/borsmagasinet","language":"sv"},
+  {"id":"millionaerklubben","name":"Millionærklubben","rss":"https://www.omnycontent.com/d/playlist/1283f5f4-2508-4981-a99f-acb500e64dcf/27dfeb66-f61a-4fcc-aa6d-ad0800b05139/dc61232c-7e07-438e-981a-ad0800b05142/podcast.rss","language":"da"}
 ]
