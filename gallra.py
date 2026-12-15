@@ -7,11 +7,16 @@ from pathlib import Path
 TIMED = re.compile(r"^\[(\d\d:\d\d:\d\d)\] (.+)$")
 THESIS = re.compile(
     r"värder|diskonter|uppsida|riktkurs|blankar|kassaflöde|"
-    r"gånger (?:ebit|vinst)|vinstmultipel|produktionsguid", re.I
+    r"gånger (?:ebit|vinst)|vinstmultipel|produktionsguid|"
+    r"værdiansætt|kursmål|pengestrøm|opside|"
+    r"arvostu|arvostet|tavoitehin|kassavirt|nousuvara", re.I
 )
-EVENT = re.compile(r"emission|guidning|förvärv|vinstvarning|marginal|orderingång|rapport", re.I)
-NUMBER = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:%|procent|kronor|gånger|miljoner|miljarder)", re.I)
-AD = re.compile(r"tack till|sponsor|rabattkod|besök vår|shoppa", re.I)
+EVENT = re.compile(r"emission|guidning|förvärv|vinstvarning|marginal|orderingång|rapport|"
+    r"opkøb|nedjuster|ordreindgang|"
+    r"tulosvaroit|ohjeistu|yritysosto|marginaal|tilauskertym|osavuosikatsau", re.I)
+NUMBER = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:%|procent|kronor|gånger|miljoner|miljarder|gange|millioner|milliarder|"
+    r"prosentti\w*|kertaa|miljoona\w*|miljardi\w*|euro\w*)", re.I)
+AD = re.compile(r"tack till|sponsor|rabattkod|besök vår|shoppa|tak til|rabatkode|besøg vores|kaupallinen yhteistyö|alennuskoodi", re.I)
 
 
 def passages(path):
