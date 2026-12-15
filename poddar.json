@@ -1,5 +1,6 @@
 [
   {"id":"finest","name":"Börsens Finest","rss":"https://rss.buzzsprout.com/2499868.rss","language":"sv"},
   {"id":"level2","name":"Level2podden","rss":"https://anchor.fm/s/1187fb3e0/podcast/rss","language":"sv"},
-  {"id":"gott","name":"Gött Tjöt om Aktier","rss":"https://feeds.acast.com/public/shows/nantingomaktier","language":"sv"}
+  {"id":"gott","name":"Gött Tjöt om Aktier","rss":"https://feeds.acast.com/public/shows/nantingomaktier","language":"sv"},
+  {"id":"fillorkill","name":"Fill or Kill","rss":"https://fillorkill.libsyn.com/rss","language":"sv"}
 ]
