@@ -1,0 +1,4 @@
+__pycache__/
+research/
+*.age
+.env
