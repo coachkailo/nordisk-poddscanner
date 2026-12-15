@@ -1,0 +1,94 @@
+name: Nordisk poddscanner
+on:
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: Kort test av transkribering och rapport
+        type: boolean
+        default: true
+  schedule:
+    - cron: '37 5 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: nordisk-poddscanner
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      AGE_RECIPIENT: ${{ vars.PODDSCANNER_AGE_RECIPIENT }}
+      SMOKE: ${{ inputs.smoke }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Kontrollera mottagare
+        run: |
+          if [[ ! "$AGE_RECIPIENT" =~ ^age1[0-9a-z]+$ ]]; then
+            echo 'Ange PODDSCANNER_AGE_RECIPIENT innan körning.'
+            exit 1
+          fi
+      - uses: actions/cache/restore@v4
+        if: inputs.smoke != true
+        with:
+          path: .state
+          key: poddscanner-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: poddscanner-state-v1-
+      - name: Installera fria verktyg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age ffmpeg cmake
+          git clone --quiet --depth 1 --branch v1.8.2 https://github.com/ggml-org/whisper.cpp.git "$RUNNER_TEMP/whisper"
+          cmake -S "$RUNNER_TEMP/whisper" -B "$RUNNER_TEMP/whisper/build" -DWHISPER_BUILD_TESTS=OFF -DGGML_NATIVE=OFF
+          cmake --build "$RUNNER_TEMP/whisper/build" --config Release -j 4 --target whisper-cli
+          curl --fail --silent --show-error --location --retry 3 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin' -o "$RUNNER_TEMP/ggml-small.bin"
+          echo "$RUNNER_TEMP/whisper/build/bin" >> "$GITHUB_PATH"
+      - name: Hämta, transkribera och gör ett första urval
+        id: scan
+        run: |
+          mkdir -p .state "$RUNNER_TEMP/research"
+          find .state -maxdepth 1 -name '*.txt' -exec cp {} "$RUNNER_TEMP/research/" \;
+          first=$(TZ=Europe/Stockholm date -d '3 days ago' +%F)
+          last=$(TZ=Europe/Stockholm date +%F)
+          args=(--from "$first" --to "$last" --backend cpp --model "$RUNNER_TEMP/ggml-small.bin" --output "$RUNNER_TEMP/research")
+          result="$RUNNER_TEMP/research"
+          if [[ "$SMOKE" == 'true' ]]; then
+            args+=(--preview 180 --show gott --nearest)
+            result="$result/prov-180s"
+          fi
+          if ! python3 poddmotor.py "${args[@]}" > "$RUNNER_TEMP/scan.log" 2>&1; then
+            echo 'Minst ett avsnitt eller RSS-flöde kunde inte läsas.'
+            echo 'failed=true' >> "$GITHUB_OUTPUT"
+          fi
+          shopt -s nullglob
+          new=()
+          for f in "$result/"*.txt; do
+            if [[ ! -f ".state/${f##*/}" ]]; then new+=("$f"); fi
+          done
+          if (( ${#new[@]} == 0 )); then
+            if [[ "$SMOKE" == 'true' ]]; then exit 1; fi
+            exit 0
+          fi
+          python3 gallra.py "$result" "$RUNNER_TEMP/rapport.md"
+          age -r "$AGE_RECIPIENT" -o "$RUNNER_TEMP/rapport.md.age" "$RUNNER_TEMP/rapport.md"
+          for f in "${new[@]}"; do printf 'klar\n' > ".state/${f##*/}"; done
+          echo "Krypterade en rapport för ${#new[@]} avsnitt."
+          echo 'report=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.scan.outputs.report == 'true'
+        with:
+          name: poddrapport-krypterad
+          path: ${{ runner.temp }}/rapport.md.age
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/cache/save@v4
+        if: steps.scan.outputs.report == 'true' && inputs.smoke != true
+        with:
+          path: .state
+          key: poddscanner-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Rapportera delvis misslyckad körning
+        if: steps.scan.outputs.failed == 'true'
+        run: exit 1
