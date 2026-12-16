@@ -11,6 +11,6 @@ Molnjobbet publicerar aldrig klartext från transkripten. Den korta rapporten kr
 3. Starta Nordisk poddscanner från förrådets Actions-flik. Ett avsnitt i överlappande datumintervall transkriberas bara när motsvarande markering saknas.
 4. Vid nya avsnitt ligger rapporten som krypterad artefakt i den aktuella körningen. Efter uppackning kan du läsa den med `age -d -i /sökväg/till/privat-nyckel -o rapport.md rapport.md.age`.
 
-Schemat är 05:37 UTC varje dag. Första körningen läser de senaste fyra kalenderdatumen i Stockholm. Ett längre uppehåll kan därför kräva ett separat omtest. En schemalagd körning i ett inaktivt publikt förråd kan behöva återaktiveras.
+Scannern körs varje dag kl. 07.30 svensk tid (Europe/Stockholm). Första körningen läser de senaste fyra kalenderdatumen i Stockholm. Ett längre uppehåll kan därför kräva ett separat omtest. En schemalagd körning i ett inaktivt publikt förråd kan behöva återaktiveras.
 
 Rapporten väljer upp till tre verifierbara passager från avsnitten med hjälp av signalord och siffror. Det är ett automatiskt första urval. Ingen språkmodell gör den slutliga bedömningen, och rapporten hämtas från Actions. Automatisk leverans till ChatGPT kräver en separat anslutning.
