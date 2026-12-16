@@ -7,7 +7,8 @@ on:
         type: boolean
         default: true
   schedule:
-    - cron: '37 5 * * *'
+    - cron: '30 7 * * *'
+      timezone: 'Europe/Stockholm'
 permissions:
   contents: read
 concurrency:
